@@ -27,7 +27,7 @@ app = FastAPI(
     version="0.1.0",
     description="Structured questions, a draft reference architecture, risks with controls or named owners, "
                 "and a design document from a template, plus a worked example. The kit drafts; people decide. "
-                "Synthetic data only. PRD: PRD-CH56-END-TO-END-SOLUTION-DESIGN.",
+                "Synthetic data only.",
 )
 
 STATUS_FOR_CODE = {"unauthenticated": 401, "forbidden": 403, "not_found": 404, "conflict": 409, "invalid": 422}

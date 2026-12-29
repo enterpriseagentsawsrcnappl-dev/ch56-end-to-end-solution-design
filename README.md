@@ -5,9 +5,49 @@ architecture, a risk review, and a design document rendered from a template. It 
 (a returns desk assistant for a fictional retailer). The kit writes drafts. A person answers the questions,
 a risk reviewer treats the risks, and the architect renders the document.
 
-PRD: [PRD-CH56-END-TO-END-SOLUTION-DESIGN](../../PRDs/PRD-CH56-END-TO-END-SOLUTION-DESIGN.md)
-
 All content is synthetic. No customer data.
+
+## Architecture and flow diagrams
+
+Full versions with notes are in [`docs/`](docs/): [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), and [MCP and tool invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  GW["Gateway"] --> API["FastAPI routes"]
+  API --> AGENT["DesignAssistant (drafts only)"]
+  API --> TOOLS["Questions, architecture, risks, template"]
+  AGENT --> TOOLS
+  AGENT --> LLM["ChatModel (offline or Bedrock)"]
+  TOOLS --> STORE["Store (memory or PostgreSQL)"]
+```
+
+```mermaid
+sequenceDiagram
+  participant C as "Client"
+  participant API as "FastAPI"
+  participant AG as "DesignAssistant"
+  C->>API: POST /v1/designs/{design_id}/assistant/run
+  API->>AG: run(principal_id, design_id)
+  AG-->>API: status, next questions
+  API-->>C: 200 AssistantOut
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> ReadState
+  ReadState --> NextStep
+  NextStep --> ReadState: drafting tool ran
+  NextStep --> Refused: tool not allowed
+  NextStep --> [*]: final message
+```
+
+```mermaid
+sequenceDiagram
+  participant H as "MCP host"
+  participant MS as "MCP server"
+  H->>MS: design.document(principal_id, design_id)
+  MS-->>H: document, or blocked while a risk has no control or owner
+```
 
 ## Architecture
 
@@ -97,7 +137,7 @@ pytest -q tests/unit --cov=app --cov-report=term
 Measured: **40 tests passed**, total line coverage **91%** of `app/`. The PostgresStore class and the Bedrock
 adapter are excluded with `# pragma: no cover`.
 
-PRD criteria as tests: `test_worked_example_runs_through_the_kit_end_to_end`,
+Acceptance criteria as tests: `test_worked_example_runs_through_the_kit_end_to_end`,
 `test_every_risk_has_a_control_or_an_explicit_open_item`, `test_document_uses_the_template_without_manual_rework`
 (no unfilled placeholder, all headings present). Also `test_open_risk_without_owner_blocks_the_document`.
 Safety rules: the assistant cannot answer questions, treat risks or render; the architect cannot treat risks;

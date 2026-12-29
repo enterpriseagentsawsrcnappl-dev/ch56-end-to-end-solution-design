@@ -75,7 +75,7 @@ def test_high_volume_triggers_the_cost_risk(store):
 
 
 def test_every_risk_has_a_control_or_an_explicit_open_item(store):
-    # PRD acceptance: every risk has a control or an explicit open item.
+    # Acceptance: every risk has a control or an explicit open item.
     did = _drafted(store)
     for risk in tools.get_design(store, did)["risks"]:
         assert risk["control"] or (risk["status"] == "open" and risk["owner"] is None and risk["id"] == "RISK-06")
@@ -104,7 +104,7 @@ def test_treatment_needs_a_control_or_an_owner(store):
 
 
 def test_document_uses_the_template_without_manual_rework(store):
-    # PRD acceptance: the design document uses the template without manual rework.
+    # Acceptance: the design document uses the template without manual rework.
     result = run_worked_example(store, _assistant(store), ARCHITECT, REVIEWER)
     md = result["document"]
     assert "{{" not in md and "}}" not in md
@@ -114,7 +114,7 @@ def test_document_uses_the_template_without_manual_rework(store):
 
 
 def test_worked_example_runs_through_the_kit_end_to_end(store):
-    # PRD acceptance: the worked example runs through the kit end to end.
+    # Acceptance: the worked example runs through the kit end to end.
     result = run_worked_example(store, _assistant(store), ARCHITECT, REVIEWER)
     design = tools.get_design(store, result["design_id"])
     assert design["status"] == "documented"
